@@ -1,0 +1,331 @@
+import os
+from weasyprint import HTML
+
+# Define the HTML content for the resume
+html_content = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page {
+            size: A4;
+            margin: 0;
+        }
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            font-size: 10pt;
+            color: #334155;
+            line-height: 1.4;
+            background-color: #ffffff;
+        }
+        .container {
+            display: table;
+            width: 100%;
+            height: 297mm;
+        }
+        .sidebar {
+            display: table-cell;
+            width: 35%;
+            background-color: #f8fafc;
+            border-right: 1px solid #e2e8f0;
+            vertical-align: top;
+            padding: 30px 20px;
+        }
+        .main-content {
+            display: table-cell;
+            width: 65%;
+            vertical-align: top;
+            padding: 40px 35px;
+        }
+        
+        /* Sidebar Elements */
+        .profile-img {
+            width: 120px;
+            height: 120px;
+            background-color: #cbd5e1;
+            border: 4px solid #ffffff;
+            border-radius: 50%;
+            margin: 0 auto 20px auto;
+            display: block;
+            position: relative;
+        }
+        .profile-img::after {
+            content: "PHOTO";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #64748b;
+            font-size: 8pt;
+            font-weight: bold;
+        }
+        
+        .contact-section {
+            margin-bottom: 25px;
+        }
+        .sidebar-title {
+            font-size: 11pt;
+            font-weight: 700;
+            color: #1e293b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid #2563eb;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        .contact-item {
+            margin-bottom: 8px;
+            font-size: 9pt;
+        }
+        .icon {
+            color: #2563eb;
+            display: inline-block;
+            width: 15px;
+            margin-right: 8px;
+            text-align: center;
+        }
+        
+        .skill-item {
+            margin-bottom: 10px;
+        }
+        .skill-name {
+            font-size: 8.5pt;
+            margin-bottom: 4px;
+            display: block;
+        }
+        .skill-bar-bg {
+            height: 6px;
+            background-color: #e2e8f0;
+            border-radius: 3px;
+            width: 100%;
+        }
+        .skill-bar-fill {
+            height: 6px;
+            background-color: #2563eb;
+            border-radius: 3px;
+        }
+
+        /* Main Content Elements */
+        header {
+            margin-bottom: 25px;
+        }
+        h1 {
+            font-size: 24pt;
+            color: #0f172a;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+        .role-titles {
+            font-size: 11pt;
+            color: #2563eb;
+            font-weight: 600;
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+        
+        .section-header {
+            font-size: 13pt;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 25px 0 12px 0;
+            display: block;
+            border-left: 4px solid #2563eb;
+            padding-left: 10px;
+        }
+        
+        p.summary {
+            text-align: justify;
+            margin-bottom: 20px;
+        }
+        
+        .experience-item {
+            margin-bottom: 18px;
+        }
+        .job-header {
+            display: block;
+            margin-bottom: 4px;
+        }
+        .job-title {
+            font-weight: 700;
+            color: #1e293b;
+            font-size: 10.5pt;
+        }
+        .job-meta {
+            color: #64748b;
+            font-size: 9pt;
+            float: right;
+        }
+        .company {
+            color: #2563eb;
+            font-weight: 600;
+            font-size: 9.5pt;
+        }
+        ul {
+            margin: 8px 0;
+            padding-left: 15px;
+        }
+        li {
+            margin-bottom: 4px;
+            font-size: 9.5pt;
+        }
+        
+        .project-item {
+            background-color: #f8fafc;
+            padding: 12px;
+            border-radius: 4px;
+            border-left: 3px solid #cbd5e1;
+        }
+        .project-title {
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            font-style: italic;
+            font-size: 8.5pt;
+            color: #94a3b8;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="profile-img"></div>
+            
+            <div class="contact-section">
+                <div class="sidebar-title">Contact</div>
+                <div class="contact-item"><span class="icon">📍</span> Cagayan de Oro, PH</div>
+                <div class="contact-item"><span class="icon">📧</span> rasidin.ansao@email.com</div>
+                <div class="contact-item"><span class="icon">🔗</span> portfolio.behance/rasidin</div>
+                <div class="contact-item"><span class="icon">💼</span> LinkedIn/rasidin-ansao</div>
+            </div>
+
+            <div class="contact-section">
+                <div class="sidebar-title">Core Skills</div>
+                <div class="skill-item">
+                    <span class="skill-name">Adobe Photoshop</span>
+                    <div class="skill-bar-bg"><div class="skill-bar-fill" style="width: 95%;"></div></div>
+                </div>
+                <div class="skill-item">
+                    <span class="skill-name">Graphic Design</span>
+                    <div class="skill-bar-bg"><div class="skill-bar-fill" style="width: 90%;"></div></div>
+                </div>
+                <div class="skill-item">
+                    <span class="skill-name">Virtual Assistance</span>
+                    <div class="skill-bar-bg"><div class="skill-bar-fill" style="width: 85%;"></div></div>
+                </div>
+                <div class="skill-item">
+                    <span class="skill-name">Social Media Mgmt.</span>
+                    <div class="skill-bar-bg"><div class="skill-bar-fill" style="width: 80%;"></div></div>
+                </div>
+                <div class="skill-item">
+                    <span class="skill-name">Facebook Ads</span>
+                    <div class="skill-bar-bg"><div class="skill-bar-fill" style="width: 75%;"></div></div>
+                </div>
+            </div>
+
+            <div class="contact-section">
+                <div class="sidebar-title">Education</div>
+                <div style="margin-bottom: 10px;">
+                    <div style="font-weight: 700; font-size: 9pt;">BS in Information Technology</div>
+                    <div style="font-size: 8.5pt; color: #64748b;">3rd Year College Student</div>
+                    <div style="font-size: 8.5pt; color: #64748b;">Focus: Business Analytics</div>
+                </div>
+            </div>
+
+            <div class="contact-section">
+                <div class="sidebar-title">Personal Attributes</div>
+                <div style="font-size: 9pt;">
+                    • Problem Solving<br>
+                    • Time Management<br>
+                    • Efficient Under Pressure<br>
+                    • Continuous Learner
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <header>
+                <h1>Rasidin R. Ansao Jr.</h1>
+                <div class="role-titles">Graphic Designer | Virtual Assistant | IT Student</div>
+            </header>
+
+            <div class="section-header">Professional Summary</div>
+            <p class="summary">
+                Passionate and hardworking Information Technology student with nearly four years of experience in graphic design, digital printing, and customer service. Skilled in Adobe Photoshop, custom apparel design, social media management, and computer troubleshooting. Experienced in managing a home-based printing business specializing in customized shirts, lanyards, mugs, tumblers, and motor plates. Knowledgeable in Facebook Ads, business analytics, and virtual assistance tasks. Eager to continuously learn, improve skills, and contribute value to clients and organizations.
+            </p>
+
+            <div class="section-header">Work Experience</div>
+            
+            <div class="experience-item">
+                <div class="job-header">
+                    <span class="job-title">Home-Based Printing Business Owner</span>
+                    <span class="job-meta">2022 – Present</span>
+                </div>
+                <div class="company">Self-Employed</div>
+                <ul>
+                    <li>Managed and operated a customized printing business specializing in digital apparel and accessories.</li>
+                    <li>Designed custom shirts, lanyards, mugs, tumblers, and motor plates using advanced vectorization techniques.</li>
+                    <li>Promoted products through Facebook Marketplace and social media to drive business growth.</li>
+                    <li>Oversaw inventory management, pricing strategies, and end-to-end customer communication.</li>
+                </ul>
+            </div>
+
+            <div class="experience-item">
+                <div class="job-header">
+                    <span class="job-title">Graphic Designer</span>
+                    <span class="job-meta">2020 – Present</span>
+                </div>
+                <div class="company">Freelance Projects</div>
+                <ul>
+                    <li>Created high-quality custom graphic designs for various printing projects and corporate branding materials.</li>
+                    <li>Developed engaging layouts based on diverse customer specifications and industry standards.</li>
+                    <li>Consistently delivered projects within strict deadlines while maintaining creative excellence.</li>
+                </ul>
+            </div>
+
+            <div class="section-header">Key Projects</div>
+            <div class="project-item">
+                <div class="project-title">Inventory Management System</div>
+                <div style="font-size: 9.5pt; margin-top: 5px;">
+                    Developed a robust system designed for tracking product flow, monitoring stock levels, and streamlining purchasing management for small-scale enterprises.
+                </div>
+            </div>
+
+            <div class="section-header">Expertise</div>
+            <div style="display: table; width: 100%;">
+                <div style="display: table-cell; width: 50%;">
+                    <ul style="margin: 0;">
+                        <li>T-Shirt & Apparel Design</li>
+                        <li>Branding & Visual Layout</li>
+                        <li>Computer Troubleshooting</li>
+                    </ul>
+                </div>
+                <div style="display: table-cell; width: 50%;">
+                    <ul style="margin: 0;">
+                        <li>Business Analytics</li>
+                        <li>Microsoft Office Suite</li>
+                        <li>Customer Support</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer">
+                References Available Upon Request
+            </div>
+        </div>
+    </div>
+</body>
+</html>
